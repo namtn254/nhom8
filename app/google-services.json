@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "101856823803",
+    "firebase_url": "https://phimnew-default-rtdb.firebaseio.com",
+    "project_id": "phimnew",
+    "storage_bucket": "phimnew.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:101856823803:android:f02b274c1b623f7960635e",
+        "android_client_info": {
+          "package_name": "com.example.nhom8_xemphim"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCetyiyEXOvS7YMnpTE1LKNveY5efwnfqw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
