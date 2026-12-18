@@ -1,2 +1,2 @@
 # nhom-8
-Nope
+File APK chạy trên máy android
