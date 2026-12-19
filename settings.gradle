@@ -1,0 +1,11 @@
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+        maven { url 'https://google.bintray.com/exoplayer/' }
+    }
+}
+rootProject.name = "nhom8_xemphim"
+include ':app'
