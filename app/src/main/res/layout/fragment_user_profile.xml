@@ -1,363 +1,445 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:card_view="http://schemas.android.com/tools"
-    tools:context=".Fragment.UserProfileFragment"
+    android:background="@drawable/radial"
+    android:fillViewport="true"
     android:scrollbars="none"
-    android:background="@drawable/radial">
+    tools:context=".Fragment.UserProfileFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="100dp">
+
+        <!-- Thanh tiêu đề -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="10dp">
-            <View
-                android:layout_width="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"/>
+                android:layout_weight="1"
+                android:fontFamily="@font/baloo"
+                android:text="HỒ SƠ CỦA TÔI"
+                android:textColor="@color/red"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
             <ImageView
                 android:id="@+id/btn_change_information"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Chỉnh sửa thông tin"
+                android:padding="10dp"
                 android:src="@drawable/ic_baseline_edit_24"
-                android:padding="10dp"/>
+                android:tint="@color/white" />
+
         </LinearLayout>
+
+        <!-- Ảnh đại diện -->
         <androidx.cardview.widget.CardView
-            xmlns:app="http://schemas.android.com/apk/res-auto"
-            android:layout_width="125dp"
-            android:layout_height="125dp"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
             android:layout_gravity="center"
-            android:layout_marginTop="10dp"
-            app:cardCornerRadius="40dp">
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="@color/black_60"
+            app:cardCornerRadius="60dp"
+            app:cardElevation="8dp">
 
             <ImageView
                 android:id="@+id/imageView"
-                android:layout_width="125dp"
-                android:layout_height="125dp"
-                android:src="@drawable/pngtree"
-                app:cardCornerRadius="10dp"
-                android:scaleType="centerCrop" />
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Ảnh đại diện"
+                android:scaleType="centerCrop"
+                android:src="@drawable/pngtree" />
 
         </androidx.cardview.widget.CardView>
 
-        <LinearLayout
+        <!-- Tên người dùng -->
+        <TextView
+            android:id="@+id/texview_user_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/baloo"
             android:gravity="center"
-            android:layout_marginTop="10dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginRight="7dp"
-                android:fontFamily="@font/baloo"
-                android:textSize="20dp"
-                android:text="Xin chào:"/>
+            android:text="Người dùng"
+            android:textColor="@color/white"
+            android:textSize="23sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/texview_user_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:textStyle="bold"
-                android:fontFamily="@font/baloo"
-                android:textSize="22dp"
-                android:textColor="@color/white"
-                android:text="unknow"/>
-        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Thành viên CineWave"
+            android:textColor="@color/white_50"
+            android:textSize="13sp" />
 
+        <!-- Tiêu đề thông tin -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/baloo"
+            android:text="THÔNG TIN CÁ NHÂN"
+            android:textColor="@color/red"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- ID người dùng -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="10dp"
-            android:layout_marginTop="15dp"
-            app:cardUseCompatPadding="true"
-            card_view:cardCornerRadius="5dp">
+            android:layout_marginBottom="10dp"
+            app:cardBackgroundColor="@color/black_60"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="3dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@color/black_60"
-                android:padding="10dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <ImageView
+                    android:layout_width="25dp"
+                    android:layout_height="25dp"
+                    android:contentDescription="ID"
+                    android:src="@drawable/ic_baseline_perm_identity_24"
+                    android:tint="@color/red" />
+
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center">
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_baseline_perm_identity_24"/>
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16dp"
-                        android:layout_marginLeft="8dp"
-                        android:text="ID:"/>
+                        android:text="ID người dùng"
+                        android:textColor="@color/white_50"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/texview_user_id"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="..."
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
                 </LinearLayout>
-                <TextView
-                    android:id="@+id/texview_user_id"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="17dp"
-                    android:textStyle="bold"
-                    android:layout_gravity="center"
-                    android:text="..."/>
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Email -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="10dp"
-            android:layout_marginTop="-15dp"
-            app:cardUseCompatPadding="true"
-            card_view:cardCornerRadius="5dp">
+            android:layout_marginBottom="10dp"
+            app:cardBackgroundColor="@color/black_60"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="3dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@color/black_60"
-                android:padding="10dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <ImageView
+                    android:layout_width="25dp"
+                    android:layout_height="25dp"
+                    android:contentDescription="Email"
+                    android:src="@drawable/ic_email"
+                    android:tint="@color/red" />
+
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center">
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_email"/>
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16dp"
-                        android:layout_marginLeft="8dp"
-                        android:text="Email:"/>
+                        android:text="Email"
+                        android:textColor="@color/white_50"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/texview_user_email"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="..."
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
                 </LinearLayout>
-                <TextView
-                    android:id="@+id/texview_user_email"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="17dp"
-                    android:textStyle="bold"
-                    android:layout_gravity="center"
-                    android:text="..."/>
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Ngày sinh và ngày tham gia -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
+            <!-- Ngày sinh -->
             <androidx.cardview.widget.CardView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="15dp"
-                app:cardElevation="10dp"
+                android:layout_marginEnd="5dp"
                 android:layout_weight="1"
-                android:layout_marginTop="-15dp"
-                app:cardUseCompatPadding="true"
-                card_view:cardCornerRadius="5dp">
+                app:cardBackgroundColor="@color/black_60"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="3dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@color/black_60"
-                    android:padding="10dp">
-                    <LinearLayout
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_baseline_calendar_month_24"
+                        android:tint="@color/red" />
+
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center">
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:src="@drawable/ic_baseline_calendar_month_24"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="16dp"
-                            android:layout_marginLeft="8dp"
-                            android:text="Sinh nhật:"/>
-                    </LinearLayout>
+                        android:layout_marginTop="8dp"
+                        android:text="Ngày sinh"
+                        android:textColor="@color/white_50"
+                        android:textSize="13sp" />
+
                     <TextView
                         android:id="@+id/texview_user_birthday"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="17dp"
-                        android:textStyle="bold"
-                        android:layout_gravity="center"
-                        android:text="..."/>
+                        android:layout_marginTop="4dp"
+                        android:text="..."
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
+            <!-- Ngày tham gia -->
             <androidx.cardview.widget.CardView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                app:cardCornerRadius="15dp"
-                app:cardElevation="10dp"
-                android:layout_marginTop="-15dp"
-                app:cardUseCompatPadding="true"
-                card_view:cardCornerRadius="5dp">
+                app:cardBackgroundColor="@color/black_60"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="3dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@color/black_60"
-                    android:padding="10dp">
-                    <LinearLayout
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_baseline_today_24"
+                        android:tint="@color/red" />
+
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center">
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:src="@drawable/ic_baseline_today_24"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="16dp"
-                            android:layout_marginLeft="8dp"
-                            android:text="Ngày tham gia:"/>
-                    </LinearLayout>
+                        android:layout_marginTop="8dp"
+                        android:text="Ngày tham gia"
+                        android:textColor="@color/white_50"
+                        android:textSize="13sp" />
+
                     <TextView
                         android:id="@+id/texview_user_joindate"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="17dp"
-                        android:textStyle="bold"
-                        android:layout_gravity="center"
-                        android:text="..."/>
+                        android:layout_marginTop="4dp"
+                        android:text="..."
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
         </LinearLayout>
+
+        <!-- Tiêu đề danh sách -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/baloo"
+            android:text="HOẠT ĐỘNG CỦA BẠN"
+            android:textColor="@color/red"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Danh sách phim yêu thích -->
         <androidx.cardview.widget.CardView
             android:id="@+id/list_favourite"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="10dp"
-            android:layout_marginTop="-15dp"
-            app:cardUseCompatPadding="true"
-            card_view:cardCornerRadius="5dp">
+            android:layout_marginBottom="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="@color/black_60"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="3dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="55dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="10dp"
-                android:background="@color/black_60"
-                android:gravity="center">
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp">
+
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:textSize="17dp"
-                    android:textStyle="bold"
-                    android:layout_marginLeft="8dp"
-                    android:text="Danh sách phim yêu thích"/>
-                <View
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"/>
+                    android:layout_weight="1"
+                    android:text="Phim yêu thích"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
                 <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_arrow_right_"/>
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_arrow_right_"
+                    android:tint="@color/red" />
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
+
+        <!-- Danh sách phim đã bình luận -->
         <androidx.cardview.widget.CardView
             android:id="@+id/list_comments"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="10dp"
-            android:layout_marginTop="-15dp"
-            app:cardUseCompatPadding="true"
-            card_view:cardCornerRadius="5dp">
+            android:layout_marginBottom="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="@color/black_60"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="3dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="55dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="10dp"
-                android:background="@color/black_60"
-                android:gravity="center">
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp">
+
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:textSize="17dp"
-                    android:textStyle="bold"
-                    android:layout_marginLeft="8dp"
-                    android:text="Danh sách phim đã bình luận"/>
-                <View
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"/>
+                    android:layout_weight="1"
+                    android:text="Phim đã bình luận"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
                 <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_arrow_right_"/>
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_arrow_right_"
+                    android:tint="@color/red" />
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
+
+        <!-- Danh sách phim đã đánh giá -->
         <androidx.cardview.widget.CardView
             android:id="@+id/list_stars"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="10dp"
-            android:layout_marginTop="-15dp"
-            app:cardUseCompatPadding="true"
-            card_view:cardCornerRadius="5dp">
+            android:layout_marginBottom="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="@color/black_60"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="3dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="55dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="10dp"
-                android:background="@color/black_60"
-                android:gravity="center">
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp">
+
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:textSize="17dp"
-                    android:textStyle="bold"
-                    android:layout_marginLeft="8dp"
-                    android:text="Danh sách phim đã đánh giá"/>
-                <View
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"/>
+                    android:layout_weight="1"
+                    android:text="Phim đã đánh giá"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
                 <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_arrow_right_"/>
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_arrow_right_"
+                    android:tint="@color/red" />
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Đăng xuất -->
         <Button
             android:id="@+id/btn_logout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginLeft="10dp"
-            android:layout_marginRight="10dp"
-            android:layout_marginBottom="90dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="5dp"
             android:background="@drawable/button_play"
             android:backgroundTint="@color/red"
-            android:text="Đăng xuất"/>
+            android:fontFamily="@font/baloo"
+            android:text="ĐĂNG XUẤT"
+            android:textColor="@color/white"
+            android:textSize="18sp" />
 
     </LinearLayout>
+
 </ScrollView>

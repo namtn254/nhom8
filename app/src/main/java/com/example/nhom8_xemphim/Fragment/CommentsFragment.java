@@ -1,13 +1,10 @@
+
 package com.example.nhom8_xemphim.Fragment;
 
+import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
-import androidx.core.content.res.ResourcesCompat;
-import androidx.fragment.app.Fragment;
-
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,13 +13,15 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TableLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.res.ResourcesCompat;
+import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
 import com.example.nhom8_xemphim.R;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -34,7 +33,7 @@ import com.google.firebase.database.ValueEventListener;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Map;
+import java.util.Locale;
 
 public class CommentsFragment extends Fragment {
 
@@ -45,260 +44,585 @@ public class CommentsFragment extends Fragment {
     private LinearLayout layout_set_comments;
     private TextView textView_comments_count;
     private Button btn_send_comment;
-    private String moviesID, userID;
+
+    private String moviesID;
     private FirebaseUser user;
-
-    private String mParam1;
-    private String mParam2;
-
     private DatabaseReference mDatabase;
 
+    private boolean isSending = false;
+
     public CommentsFragment() {
+        // Constructor mặc định
     }
 
     public static CommentsFragment newInstance(String param1, String param2) {
+
         CommentsFragment fragment = new CommentsFragment();
+
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
+
         fragment.setArguments(args);
+
         return fragment;
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_comments, container, false);
+    public View onCreateView(
+            LayoutInflater inflater,
+            ViewGroup container,
+            Bundle savedInstanceState
+    ) {
+
+        View view = inflater.inflate(
+                R.layout.fragment_comments,
+                container,
+                false
+        );
 
         initUi(view);
         showComments();
         btnSendCommentOnClick();
+
         return view;
     }
 
-    private void initUi(View view){
-        editText_comment = view.findViewById(R.id.editText_comment);
-        layout_set_comments = view.findViewById(R.id.layout_set_comments);
-        btn_send_comment = view.findViewById(R.id.btn_send_comment);
-        textView_comments_count = view.findViewById(R.id.textView_comments_count);
-        mDatabase = FirebaseDatabase.getInstance("https://phimnew-default-rtdb.firebaseio.com").getReference();
-        moviesID = getArguments().getString("id", "");
+    // Khởi tạo giao diện và Firebase
+    private void initUi(View view) {
+
+        editText_comment =
+                view.findViewById(R.id.editText_comment);
+
+        layout_set_comments =
+                view.findViewById(R.id.layout_set_comments);
+
+        btn_send_comment =
+                view.findViewById(R.id.btn_send_comment);
+
+        textView_comments_count =
+                view.findViewById(R.id.textView_comments_count);
+
+        mDatabase = FirebaseDatabase
+                .getInstance("https://phimnew-default-rtdb.firebaseio.com")
+                .getReference();
+
         user = FirebaseAuth.getInstance().getCurrentUser();
+
+        if (getArguments() != null) {
+            moviesID = getArguments().getString("id", "");
+        }
     }
 
-    private void showComments(){
+    // Hiển thị danh sách bình luận
+    private void showComments() {
 
-        mDatabase.child("Movies").child(moviesID).child("comments").addListenerForSingleValueEvent(
-                new ValueEventListener() {
+        if (!isAdded()
+                || moviesID == null
+                || moviesID.trim().isEmpty()) {
+            return;
+        }
+
+        layout_set_comments.removeAllViews();
+        textView_comments_count.setText("Đang tải bình luận...");
+
+        mDatabase.child("Movies")
+                .child(moviesID)
+                .child("comments")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+
                     @Override
-                    public void onDataChange(DataSnapshot dataSnapshot) {
-                        if (dataSnapshot.hasChildren()){
-                            collectComments((Map<String,Object>) dataSnapshot.getValue());
-                        } else {
-                            textView_comments_count.setText("0 bình luận");
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+
+                        if (!isAdded()) return;
+
+                        layout_set_comments.removeAllViews();
+
+                        int count = (int) snapshot.getChildrenCount();
+
+                        textView_comments_count.setText(
+                                count + " bình luận"
+                        );
+
+                        if (!snapshot.exists()) {
+
+                            TextView emptyView =
+                                    new TextView(requireContext());
+
+                            emptyView.setText("Chưa có bình luận nào.");
+                            emptyView.setTextColor(Color.LTGRAY);
+                            emptyView.setTextSize(14);
+                            emptyView.setGravity(Gravity.CENTER);
+
+                            emptyView.setPadding(
+                                    0,
+                                    dpToPx(20),
+                                    0,
+                                    dpToPx(20)
+                            );
+
+                            layout_set_comments.addView(emptyView);
+
+                            return;
                         }
 
+                        for (DataSnapshot commentSnapshot :
+                                snapshot.getChildren()) {
+
+                            String comment = commentSnapshot
+                                    .child("comment")
+                                    .getValue(String.class);
+
+                            String userID = commentSnapshot
+                                    .child("userID")
+                                    .getValue(String.class);
+
+                            String time = commentSnapshot
+                                    .child("time")
+                                    .getValue(String.class);
+
+                            if (comment == null || userID == null) {
+                                continue;
+                            }
+
+                            loadCommentUser(userID, comment, time);
+                        }
                     }
+
                     @Override
-                    public void onCancelled(DatabaseError databaseError) {
+                    public void onCancelled(
+                            @NonNull DatabaseError error
+                    ) {
+
+                        if (!isAdded()) return;
+
+                        textView_comments_count.setText(
+                                "Không thể tải bình luận."
+                        );
+
+                        Toast.makeText(
+                                requireContext(),
+                                "Lỗi tải bình luận: " + error.getMessage(),
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
                 });
     }
 
-    private void collectComments(Map<String,Object> comments) {
+    // Lấy thông tin người bình luận
+    private void loadCommentUser(
+            String userID,
+            String comment,
+            String time
+    ) {
 
-        int COMMENT_COUNT = 0;
-        for (Map.Entry<String, Object> entry : comments.entrySet()){
-            Map singleUser = (Map) entry.getValue();
-            COMMENT_COUNT++;
-            textView_comments_count.setText(COMMENT_COUNT + " bình luận");
-            String comment_ = singleUser.get("comment").toString();
-            String userid_ = singleUser.get("userID").toString();
-            String time_ =  singleUser.get("time").toString();
+        mDatabase.child("Users")
+                .child(userID)
+                .get()
+                .addOnSuccessListener(snapshot -> {
 
-            mDatabase.child("Users").child(userid_).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
-                @Override
-                public void onComplete(@NonNull Task<DataSnapshot> task) {
-                    if (task.isSuccessful()){
-                        if (task.getResult().exists()){
-                            DataSnapshot dataSnapshot = task.getResult();
-                            String name = String.valueOf(dataSnapshot.child("name").getValue());
+                    if (!isAdded()) return;
 
-                            mDatabase.child("Users").child(userid_).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
-                                @Override
-                                public void onComplete(@NonNull Task<DataSnapshot> task) {
-                                    if (task.isSuccessful()){
-                                        DataSnapshot dataSnapshot = task.getResult();
-                                        String avatar = String.valueOf(dataSnapshot.child("avatar").getValue());
-                                        System.out.println("avatar link : " + avatar);
-                                        try {
-                                            setLayoutComment(name, time_, comment_, avatar);
-                                        } catch (NullPointerException e){
-                                        }
-                                    }
-                                }
-                            });
+                    String name = snapshot.child("name")
+                            .getValue(String.class);
 
-                        }
+                    String avatar = snapshot.child("avatar")
+                            .getValue(String.class);
+
+                    if (name == null || name.trim().isEmpty()) {
+                        name = "Người dùng";
                     }
-                }
-            });
 
-        }
+                    setLayoutComment(name, time, comment, avatar);
+                })
+                .addOnFailureListener(error -> {
+
+                    if (!isAdded()) return;
+
+                    setLayoutComment(
+                            "Người dùng",
+                            time,
+                            comment,
+                            null
+                    );
+                });
     }
 
-    private void setLayoutComment(String userid, String time, String comment, String avatar_link){
-        LinearLayout parent = new LinearLayout(getActivity());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins( 0, 0, 0, 0);
-        parent.setGravity(Gravity.CENTER);
-        parent.setLayoutParams(params);
-        parent.setOrientation(LinearLayout.HORIZONTAL);
+    // Tạo giao diện từng bình luận
+    private void setLayoutComment(
+            String userName,
+            String time,
+            String comment,
+            String avatarLink
+    ) {
 
-        LinearLayout parent3 = new LinearLayout(getActivity());
-        LinearLayout.LayoutParams params6 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params6.setMargins(dpToPx(10), 0, dpToPx(10), dpToPx(20));
-        parent3.setLayoutParams(params6);
+        if (!isAdded()) return;
+
+        Context context = requireContext();
+
+        LinearLayout parent3 = new LinearLayout(context);
         parent3.setOrientation(LinearLayout.VERTICAL);
 
+        LinearLayout.LayoutParams parent3Params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
 
-        LinearLayout parent2 = new LinearLayout(getActivity());
-        LinearLayout.LayoutParams params2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params2.setMargins( dpToPx(10), 0,0, 0);
-        parent2.setLayoutParams(params2);
-        parent2.setOrientation(LinearLayout.VERTICAL);
+        parent3Params.setMargins(
+                dpToPx(10),
+                0,
+                dpToPx(10),
+                dpToPx(16)
+        );
 
-        LinearLayout layout2 = new LinearLayout(getActivity());
-        layout2.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        layout2.setOrientation(LinearLayout.HORIZONTAL);
+        parent3.setLayoutParams(parent3Params);
 
+        LinearLayout parent = new LinearLayout(context);
+        parent.setOrientation(LinearLayout.HORIZONTAL);
+        parent.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView USER_NAME = new TextView(getActivity());
-        TextView COMMENT_TIME = new TextView(getActivity());
-        TextView COMMENT = new TextView(getActivity());
-        View view = new View(getActivity());
+        parent.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+        );
 
-        USER_NAME.setText(userid);
-        USER_NAME.setTextSize(16);
-        USER_NAME.setTypeface(ResourcesCompat.getFont(getActivity(), R.font.baloo));
-        USER_NAME.setLayoutParams(new TableLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        // Ảnh đại diện
+        ImageView imageView = new ImageView(context);
 
-        COMMENT_TIME.setText(time);
+        LinearLayout.LayoutParams imageParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(50),
+                        dpToPx(50)
+                );
 
-        COMMENT.setText(comment);
-        COMMENT.setTextColor(getResources().getColor(R.color.white));
-        COMMENT.setTextSize(18);
+        imageParams.setMargins(0, 0, dpToPx(10), 0);
 
-        view.setLayoutParams(new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,3));
-        view.setBackgroundResource(R.color.red);
-
-        CardView.LayoutParams params3 = new CardView.LayoutParams(dpToPx(50), dpToPx(50), Gravity.CENTER);
-        CardView cardView = new CardView(getActivity());
-        cardView.setLayoutParams(params3);
-        cardView.setRadius(dpToPx(15));
-
-        ImageView imageView = new ImageView(getActivity());
-        Glide.with(getActivity()).load(avatar_link).into(imageView);
+        imageView.setLayoutParams(imageParams);
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        imageView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
 
-        cardView.addView(imageView);
+        // Hiển thị avatar mặc định
+        imageView.setImageResource(R.drawable.pngtree);
 
-        layout2.addView(USER_NAME);
-        layout2.addView(COMMENT_TIME);
+        // Nếu có URL avatar thì tải ảnh bằng Glide
+        // Không sử dụng placeholder() hoặc error()
+        if (avatarLink != null && !avatarLink.trim().isEmpty()) {
 
-        parent.addView(cardView);
-        parent.addView(parent2);
+            Glide.with(this)
+                    .load(avatarLink)
+                    .into(imageView);
+        }
 
+        // Khu vực nội dung
+        LinearLayout contentLayout = new LinearLayout(context);
 
-        parent2.addView(layout2);
-        parent2.addView(COMMENT);
+        contentLayout.setOrientation(LinearLayout.VERTICAL);
+
+        contentLayout.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                )
+        );
+
+        // Tên người dùng và thời gian
+        LinearLayout titleLayout = new LinearLayout(context);
+
+        titleLayout.setOrientation(LinearLayout.HORIZONTAL);
+        titleLayout.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView nameView = new TextView(context);
+
+        nameView.setText(userName);
+        nameView.setTextSize(16);
+        nameView.setTextColor(Color.WHITE);
+
+        nameView.setTypeface(
+                ResourcesCompat.getFont(context, R.font.baloo)
+        );
+
+        nameView.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                )
+        );
+
+        TextView timeView = new TextView(context);
+
+        timeView.setText(time == null ? "" : time);
+        timeView.setTextSize(11);
+        timeView.setTextColor(Color.LTGRAY);
+
+        titleLayout.addView(nameView);
+        titleLayout.addView(timeView);
+
+        // Nội dung bình luận
+        TextView commentView = new TextView(context);
+
+        commentView.setText(comment);
+        commentView.setTextSize(15);
+        commentView.setTextColor(Color.WHITE);
+
+        commentView.setPadding(
+                0,
+                dpToPx(5),
+                0,
+                0
+        );
+
+        contentLayout.addView(titleLayout);
+        contentLayout.addView(commentView);
+
+        parent.addView(imageView);
+        parent.addView(contentLayout);
+
+        // Đường phân cách
+        View divider = new View(context);
+
+        LinearLayout.LayoutParams dividerParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(1)
+                );
+
+        dividerParams.setMargins(
+                0,
+                dpToPx(12),
+                0,
+                0
+        );
+
+        divider.setLayoutParams(dividerParams);
+        divider.setBackgroundResource(R.color.red);
 
         parent3.addView(parent);
-        parent3.addView(view);
+        parent3.addView(divider);
 
         layout_set_comments.addView(parent3);
-
     }
 
-    private void btnSendCommentOnClick(){
-        btn_send_comment.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                String COMMENT =  editText_comment.getText().toString().trim();
-                userID = user.getUid();
-                DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss\ndd/MM/yyyy");
-                Date date = new Date();
-                String time = dateFormat.format(date);
-                if (!COMMENT.matches("")){
-                    addComment(userID, COMMENT, time);
-                };
-                reload();
+    // Xử lý nút gửi bình luận
+    private void btnSendCommentOnClick() {
+
+        btn_send_comment.setOnClickListener(view -> {
+
+            user = FirebaseAuth.getInstance().getCurrentUser();
+
+            if (user == null) {
+
+                Toast.makeText(
+                        requireContext(),
+                        "Bạn cần đăng nhập để bình luận.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
             }
+
+            if (moviesID == null || moviesID.trim().isEmpty()) {
+
+                Toast.makeText(
+                        requireContext(),
+                        "Không tìm thấy thông tin phim.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            String comment = editText_comment.getText()
+                    .toString()
+                    .trim();
+
+            if (comment.isEmpty()) {
+
+                editText_comment.setError(
+                        "Vui lòng nhập bình luận."
+                );
+
+                editText_comment.requestFocus();
+
+                return;
+            }
+
+            if (isSending) return;
+
+            isSending = true;
+            btn_send_comment.setEnabled(false);
+
+            String userID = user.getUid();
+
+            DateFormat dateFormat = new SimpleDateFormat(
+                    "HH:mm:ss dd/MM/yyyy",
+                    Locale.getDefault()
+            );
+
+            String time = dateFormat.format(new Date());
+
+            addComment(userID, comment, time);
         });
     }
 
-    private void reload(){
+    // Lưu bình luận vào Firebase
+    private void addComment(
+            String userID,
+            String comment,
+            String time
+    ) {
 
-        editText_comment.setText("");
-        layout_set_comments.removeAllViewsInLayout();
+        String timeKey = new SimpleDateFormat(
+                "HH_mm_ss_SSS_dd_MM_yyyy",
+                Locale.getDefault()
+        ).format(new Date());
+
+        String commentID = userID + "_" + timeKey;
+
+        Comments newComment = new Comments(
+                userID,
+                comment,
+                time
+        );
+
+        DatabaseReference commentRef = mDatabase
+                .child("Movies")
+                .child(moviesID)
+                .child("comments")
+                .child(commentID);
+
+        commentRef.setValue(newComment)
+                .addOnSuccessListener(unused -> {
+
+                    if (!isAdded()) return;
+
+                    updateUserCommentList(userID);
+
+                    editText_comment.setText("");
+
+                    Toast.makeText(
+                            requireContext(),
+                            "Đã gửi bình luận.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    reload();
+                })
+                .addOnFailureListener(error -> {
+
+                    if (!isAdded()) return;
+
+                    Toast.makeText(
+                            requireContext(),
+                            "Không thể gửi bình luận: "
+                                    + error.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                })
+                .addOnCompleteListener(task -> {
+
+                    isSending = false;
+
+                    if (isAdded() && btn_send_comment != null) {
+                        btn_send_comment.setEnabled(true);
+                    }
+                });
+    }
+
+    // Cập nhật danh sách phim đã bình luận của người dùng
+    private void updateUserCommentList(String userID) {
+
+        DatabaseReference userCommentsRef = mDatabase
+                .child("Users")
+                .child(userID)
+                .child("comments");
+
+        userCommentsRef.get()
+                .addOnSuccessListener(snapshot -> {
+
+                    if (!isAdded()) return;
+
+                    String currentComments =
+                            snapshot.getValue(String.class);
+
+                    StringBuilder result = new StringBuilder();
+
+                    boolean alreadyExists = false;
+
+                    if (currentComments != null
+                            && !currentComments.trim().isEmpty()) {
+
+                        String[] movieIDs = currentComments.split(",");
+
+                        for (String item : movieIDs) {
+
+                            String id = item.trim();
+
+                            if (id.isEmpty()) continue;
+
+                            if (id.equals(moviesID)) {
+                                alreadyExists = true;
+                            }
+
+                            result.append(id).append(",");
+                        }
+                    }
+
+                    if (!alreadyExists) {
+
+                        result.append(moviesID).append(",");
+
+                        userCommentsRef.setValue(result.toString());
+                    }
+                });
+    }
+
+    // Tải lại danh sách bình luận
+    private void reload() {
+
+        if (!isAdded()) return;
+
+        layout_set_comments.removeAllViews();
+
         showComments();
     }
 
-    private void addComment(String userID, String comment, String time){
-        Comments comments = new Comments(userID, comment, time);
-        DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss_dd_MM_yyyy");
-        Date date = new Date();
-        String time_2 = dateFormat.format(date);
-        mDatabase.child("Movies").child(moviesID).child("comments").child(userID +"_"+ time_2).setValue(comments).addOnCompleteListener(new OnCompleteListener<Void>() {
-            @Override
-            public void onComplete(@NonNull Task<Void> task) {
-                if (task.isSuccessful()) {
-                } else {
-                }
-            }
-        });
-        mDatabase.child("Users").child(user.getUid()).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
-            @Override
-            public void onComplete(@NonNull Task<DataSnapshot> task) {
-                if (task.isSuccessful()){
-                    if (task.getResult().exists()){
-                        DataSnapshot dataSnapshot = task.getResult();
-                        String comments = String.valueOf(dataSnapshot.child("comments").getValue());
-                        if (comments == "null"){
-                            mDatabase.child("Users").child(user.getUid()).child("comments").setValue(moviesID + ",");
-                        } else {
-                            mDatabase.child("Users").child(user.getUid()).child("comments").setValue(comments + moviesID + ",");
-                        }
+    // Model bình luận
+    public static class Comments {
 
-                    }
-                }
-            }
-        });
-    }
+        public String userID;
+        public String comment;
+        public String time;
 
-    public class Comments {
-        public String userID, comment, time;
-
-        public Comments(){
-
+        public Comments() {
         }
 
-        public Comments(String userID, String comment, String time) {
+        public Comments(
+                String userID,
+                String comment,
+                String time
+        ) {
+
             this.userID = userID;
             this.comment = comment;
             this.time = time;
         }
     }
+
+    // Chuyển dp sang px
     public static int dpToPx(int dp) {
-        return (int) (dp * Resources.getSystem().getDisplayMetrics().density);
+
+        return (int) (
+                dp * Resources.getSystem()
+                        .getDisplayMetrics().density
+        );
     }
 }

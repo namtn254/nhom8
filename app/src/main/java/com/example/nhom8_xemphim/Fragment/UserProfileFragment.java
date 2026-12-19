@@ -1,13 +1,9 @@
+
 package com.example.nhom8_xemphim.Fragment;
 
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,186 +12,359 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
+import androidx.fragment.app.Fragment;
+
 import com.bumptech.glide.Glide;
 import com.example.nhom8_xemphim.ChangeInformationActivity;
 import com.example.nhom8_xemphim.LoginActivity;
 import com.example.nhom8_xemphim.MoviesActivity;
 import com.example.nhom8_xemphim.R;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
+
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
-
 public class UserProfileFragment extends Fragment {
 
-    private ProgressDialog progressDialog;
-    private Button Btn_logout;
-    private CardView list_favourite, list_comments, list_stars;
-    private TextView Tv_user_name, Tv_user_id, Tv_user_email, Tv_user_birthday, Tv_user_joindate;
-    private DatabaseReference mDatabase;
-    private FirebaseUser user;
-    private String userId, email, name, birthday, joindate;
-    private ImageView Btn_change_information, imageView;
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    private Button btnLogout;
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
+    private CardView listFavourite;
+    private CardView listComments;
+    private CardView listStars;
+
+    private TextView tvUserName;
+    private TextView tvUserId;
+    private TextView tvUserEmail;
+    private TextView tvUserBirthday;
+    private TextView tvUserJoinDate;
+
+    private ImageView btnChangeInformation;
+    private ImageView imageView;
+
+    private DatabaseReference mDatabase;
+    private FirebaseAuth mAuth;
+
+    private ProgressDialog progressDialog;
+
+    private String userId;
+
+    private static final String DATABASE_URL =
+            "https://phimnew-default-rtdb.firebaseio.com";
 
     public UserProfileFragment() {
-        // Required empty public constructor
+        // Constructor mặc định
     }
 
-    public static UserProfileFragment newInstance(String param1, String param2) {
-        UserProfileFragment fragment = new UserProfileFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
+    @Nullable
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+
+        View view = inflater.inflate(
+                R.layout.fragment_user_profile,
+                container,
+                false
+        );
+
+        initUi(view);
+        initFirebase();
+        initProgressDialog();
+        setClickEvents();
+
+        return view;
+    }
+
+    // Ánh xạ giao diện
+    private void initUi(View view) {
+
+        btnLogout = view.findViewById(R.id.btn_logout);
+
+        btnChangeInformation =
+                view.findViewById(R.id.btn_change_information);
+
+        tvUserName =
+                view.findViewById(R.id.texview_user_name);
+
+        tvUserEmail =
+                view.findViewById(R.id.texview_user_email);
+
+        tvUserId =
+                view.findViewById(R.id.texview_user_id);
+
+        tvUserBirthday =
+                view.findViewById(R.id.texview_user_birthday);
+
+        tvUserJoinDate =
+                view.findViewById(R.id.texview_user_joindate);
+
+        listFavourite =
+                view.findViewById(R.id.list_favourite);
+
+        listComments =
+                view.findViewById(R.id.list_comments);
+
+        listStars =
+                view.findViewById(R.id.list_stars);
+
+        imageView =
+                view.findViewById(R.id.imageView);
+    }
+
+    // Khởi tạo Firebase
+    private void initFirebase() {
+
+        mAuth = FirebaseAuth.getInstance();
+
+        mDatabase = FirebaseDatabase
+                .getInstance(DATABASE_URL)
+                .getReference("Users");
+    }
+
+    // Khởi tạo ProgressDialog
+    private void initProgressDialog() {
+
+        progressDialog = new ProgressDialog(requireContext());
+
+        progressDialog.setMessage("Đang tải thông tin...");
+        progressDialog.setCancelable(false);
+    }
+
+    // Gắn sự kiện cho các nút
+    private void setClickEvents() {
+
+        btnChangeInformation.setOnClickListener(view -> {
+
+            if (!isAdded()) return;
+
+            Intent intent = new Intent(
+                    requireActivity(),
+                    ChangeInformationActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+        listFavourite.setOnClickListener(view ->
+                openMoviesActivity("Danh sách phim yêu thích")
+        );
+
+        listComments.setOnClickListener(view ->
+                openMoviesActivity("Danh sách phim đã bình luận")
+        );
+
+        listStars.setOnClickListener(view ->
+                openMoviesActivity("Danh sách phim đã đánh giá")
+        );
+
+        btnLogout.setOnClickListener(view -> logout());
+    }
+
+    // Tải lại thông tin khi quay lại Fragment
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        if (!isAdded()) return;
+
+        FirebaseUser user = mAuth.getCurrentUser();
+
+        if (user == null) {
+            goToLogin();
+            return;
+        }
+
+        userId = user.getUid();
+
+        getUserInfor();
+    }
+
+    // Đọc thông tin người dùng từ Firebase
+    private void getUserInfor() {
+
+        if (!isAdded() || getView() == null || userId == null) {
+            return;
+        }
+
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
+        }
+
+        mDatabase.child(userId)
+                .get()
+                .addOnCompleteListener(task -> {
+
+                    if (!isAdded() || getView() == null) {
+                        dismissProgress();
+                        return;
+                    }
+
+                    dismissProgress();
+
+                    if (!task.isSuccessful()) {
+                        showToast("Không thể tải thông tin tài khoản!");
+                        return;
+                    }
+
+                    DataSnapshot snapshot = task.getResult();
+
+                    if (snapshot == null || !snapshot.exists()) {
+                        showToast("Không tìm thấy thông tin tài khoản!");
+                        return;
+                    }
+
+                    displayUserInformation(snapshot);
+                });
+    }
+
+    // Hiển thị thông tin người dùng
+    private void displayUserInformation(DataSnapshot snapshot) {
+
+        String name = snapshot.child("name").getValue(String.class);
+        String email = snapshot.child("email").getValue(String.class);
+        String birthday = snapshot.child("birthday").getValue(String.class);
+        String joinDate = snapshot.child("joindate").getValue(String.class);
+        String avatar = snapshot.child("avatar").getValue(String.class);
+
+        tvUserName.setText(getDisplayValue(name));
+        tvUserId.setText(userId);
+        tvUserEmail.setText(getDisplayValue(email));
+        tvUserBirthday.setText(getDisplayValue(birthday));
+        tvUserJoinDate.setText(getDisplayValue(joinDate));
+
+        loadAvatar(avatar);
+    }
+
+    // Tránh hiển thị null trên giao diện
+    private String getDisplayValue(String value) {
+
+        if (value == null
+                || value.trim().isEmpty()
+                || "null".equalsIgnoreCase(value.trim())) {
+
+            return "Chưa cập nhật";
+        }
+
+        return value.trim();
+    }
+
+    // Tải ảnh đại diện
+    private void loadAvatar(String avatar) {
+
+        if (!isAdded() || imageView == null) {
+            return;
+        }
+
+        // Hiển thị ảnh mặc định trước
+        imageView.setImageResource(R.drawable.pngtree);
+
+        // Không tải nếu Firebase chưa có đường dẫn ảnh
+        if (avatar == null || avatar.trim().isEmpty()
+                || "null".equalsIgnoreCase(avatar.trim())) {
+            return;
+        }
+
+        // Tải ảnh từ đường dẫn Firebase
+        Glide.with(this)
+                .load(avatar.trim())
+                .into(imageView);
+    }
+
+    // Mở MoviesActivity
+    private void openMoviesActivity(String title) {
+
+        if (!isAdded() || userId == null) {
+            showToast("Không tìm thấy tài khoản người dùng!");
+            return;
+        }
+
+        Intent intent = new Intent(
+                requireActivity(),
+                MoviesActivity.class
+        );
+
+        intent.putExtra("id", title);
+        intent.putExtra("userID", userId);
+
+        startActivity(intent);
+    }
+
+    // Đăng xuất
+    private void logout() {
+
+        if (mAuth.getCurrentUser() == null) {
+            goToLogin();
+            return;
+        }
+
+        dismissProgress();
+
+        mAuth.signOut();
+
+        showToast("Đăng xuất thành công!");
+
+        goToLogin();
+    }
+
+    // Chuyển về màn hình đăng nhập
+    private void goToLogin() {
+
+        if (!isAdded()) return;
+
+        Intent intent = new Intent(
+                requireActivity(),
+                LoginActivity.class
+        );
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+    }
+
+    // Hiển thị Toast
+    private void showToast(String message) {
+
+        if (isAdded() && getContext() != null) {
+
+            Toast.makeText(
+                    requireContext(),
+                    message,
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+    }
+
+    // Đóng ProgressDialog
+    private void dismissProgress() {
+
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_user_profile, container, false);
+    public void onDestroyView() {
 
-        initUi(view);
-        getUserInfor();
-        onClickLogoutBtn();
-        btnChangeInformationOnclick();
-        btnListFavouriteOnClick();
-        btnListCommentsOnClick();
-        btnListStarsOnClick();
-        return view;
-    }
-    private void initUi(View view){
-        progressDialog = new ProgressDialog(getActivity());
-        Btn_logout = view.findViewById(R.id.btn_logout);
-        Btn_change_information = view.findViewById(R.id.btn_change_information);
-        Tv_user_name = view.findViewById(R.id.texview_user_name);
-        Tv_user_email = view.findViewById(R.id.texview_user_email);
-        Tv_user_id = view.findViewById(R.id.texview_user_id);
-        Tv_user_birthday = view.findViewById(R.id.texview_user_birthday);
-        Tv_user_joindate = view.findViewById(R.id.texview_user_joindate);
-        list_favourite = view.findViewById(R.id.list_favourite);
-        list_comments = view.findViewById(R.id.list_comments);
-        list_stars = view.findViewById(R.id.list_stars);
-        imageView = view.findViewById(R.id.imageView);
-        mDatabase = FirebaseDatabase.getInstance("https://phimnew-default-rtdb.firebaseio.com").getReference("Users");
-        user = FirebaseAuth.getInstance().getCurrentUser();
-        userId = user.getUid();
+        dismissProgress();
+
+        super.onDestroyView();
     }
 
+    @Override
+    public void onDestroy() {
 
-    public void btnChangeInformationOnclick(){
-        Btn_change_information.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i1 = new Intent(getActivity(), ChangeInformationActivity.class);
-                startActivity(i1);
-            }
-        });
+        dismissProgress();
+
+        super.onDestroy();
     }
-
-    private void btnListFavouriteOnClick(){
-        list_favourite.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getActivity() , MoviesActivity.class);
-                intent.putExtra("id",  "Danh sách phim yêu thích");
-                intent.putExtra("userID",  userId);
-                startActivity(intent);
-            }
-        });
-    }
-    private void btnListCommentsOnClick(){
-        list_comments.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getActivity() , MoviesActivity.class);
-                intent.putExtra("id",  "Danh sách phim đã bình luận");
-                intent.putExtra("userID",  userId);
-                startActivity(intent);
-            }
-        });
-    }
-
-    private void btnListStarsOnClick(){
-        list_stars.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getActivity() , MoviesActivity.class);
-                intent.putExtra("id",  "Danh sách phim đã đánh giá");
-                intent.putExtra("userID",  userId);
-                startActivity(intent);
-            }
-        });
-    }
-
-    private void getUserInfor(){
-        progressDialog.setMessage("Đang xử lý...");
-        progressDialog.show();
-
-        mDatabase.child(userId).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
-            @Override
-            public void onComplete(@NonNull Task<DataSnapshot> task) {
-                if (task.isSuccessful()){
-                    if (task.getResult().exists()){
-
-                        DataSnapshot dataSnapshot = task.getResult();
-                        name = String.valueOf(dataSnapshot.child("name").getValue());
-                        email = String.valueOf(dataSnapshot.child("email").getValue());
-                        birthday = String.valueOf(dataSnapshot.child("birthday").getValue());
-                        joindate = String.valueOf(dataSnapshot.child("joindate").getValue());
-                        String avatar = String.valueOf(dataSnapshot.child("avatar").getValue());
-
-                        Glide.with(UserProfileFragment.this).load(avatar).into(imageView);
-
-                        Tv_user_name.setText(name);
-                        Tv_user_id.setText(userId);
-                        Tv_user_email.setText(email);
-                        Tv_user_birthday.setText(birthday);
-                        Tv_user_joindate.setText(joindate);
-
-                    }else {
-                        Toast.makeText(getActivity(),"Không thể tìm thấy tài khoản của bạn!",Toast.LENGTH_SHORT).show();
-
-                    }
-                }
-                progressDialog.dismiss();
-            }
-        });
-    }
-
-    public void onClickLogoutBtn(){
-        Btn_logout.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View v) {
-                progressDialog.setMessage("Đang đăng xuất, Vui lòng chờ...");
-                progressDialog.show();
-                FirebaseAuth.getInstance().signOut();
-
-                Toast.makeText(getActivity(), "Đăng xuất thành công!", Toast.LENGTH_LONG).show();
-                Intent i1 = new Intent(getActivity(), LoginActivity.class);
-                startActivity(i1);
-                progressDialog.dismiss();
-                getActivity().finish();
-            }
-        });
-    }
-
 }
