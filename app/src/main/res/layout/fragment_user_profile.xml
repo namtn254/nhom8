@@ -84,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Thành viên CineWave"
+            android:text="Thành viên RealPhim"
             android:textColor="@color/white_50"
             android:textSize="13sp" />
 
