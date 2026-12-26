@@ -26,7 +26,7 @@
             android:layout_marginBottom="8dp"
             android:src="@drawable/icons_film"
             android:scaleType="fitCenter"
-            android:contentDescription="CineWave logo" />
+            android:contentDescription="RealPhim logo" />
 
         <!-- Brand -->
         <TextView
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="32dp"
-            android:text="Khám phá thế giới điện ảnh cùng CineWave"
+            android:text="Khám phá thế giới điện ảnh cùng RealPhim"
             android:textAlignment="center"
             android:textColor="@color/white_50"
             android:textSize="14sp" />
